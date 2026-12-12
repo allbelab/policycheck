@@ -20,14 +20,14 @@ RULES = [
     ("bans_ai", "ban", r"(ai|llm|chatgpt|copilot|claude)[^.\n]{0,40}(not (allowed|permitted|welcome|accepted)|are banned|is banned|prohibited)"),
     ("human_owned", "ban", r"(must|should) be (owned|authored|submitted|opened) by a human"),
     ("human_owned", "ban", r"human[- ](owned|authored|in the loop|reviewed)"),
-    ("disclosure", "note", r"(disclos\w+|declare|mention|state|indicate)[^.\n]{0,60}(ai|llm|assistant|agent)"),
+    ("disclosure", "note", r"\b(disclos\w+|declare|mention|indicate)\b[^.\n]{0,60}\b(ai|llm|assistant|agent)\b"),
     ("disclosure", "note", r"(ai|llm)[- ]?(assisted|generated)[^.\n]{0,40}(label|tag|note|disclos)"),
     ("welcomes_ai", "ok", r"(ai|llm|agents?|bots?)[^.\n]{0,40}(welcome|are fine|is fine|allowed|permitted)"),
     ("claim_first", "claim", r"(comment|leave a comment|write a comment|post a comment)[^.\n]{0,60}(before|first|to claim|to be assigned|start)"),
     ("claim_first", "claim", r"(/claim|/take|/assign|assigned to you|get assigned|ask to be assigned)"),
     ("claim_first", "claim", r"(claim|reserve) (an|the|this) issue"),
     ("tests_required", "note", r"(tests? (are )?required|must (include|ship with|have) tests|add tests|tests first)"),
-    ("dco_signoff", "note", r"(signed-off-by|dco|git commit -s|sign[- ]off)"),
+    ("dco_signoff", "note", r"(signed-off-by|\bdco\b|git commit -s|sign[- ]off)"),
     ("cla", "note", r"(contributor license agreement|\bcla\b)"),
 ]
 

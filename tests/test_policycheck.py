@@ -62,3 +62,13 @@ def test_note_only_exits_zero(tmp_path):
 def test_no_credentials_line_is_not_a_ban(tmp_path):
     make_repo(tmp_path, "Fixture reports need no GitHub or AI-provider credentials.\n")
     assert policycheck.find_hits(tmp_path) == []
+
+
+def test_hardcoded_is_not_dco(tmp_path):
+    make_repo(tmp_path, "No secrets hardcoded in the contract\n")
+    assert policycheck.find_hits(tmp_path) == []
+
+
+def test_real_dco_still_found(tmp_path):
+    make_repo(tmp_path, "We use the DCO, please sign-off your commits\n")
+    assert any(hit["rule"] == "dco_signoff" for hit in policycheck.find_hits(tmp_path))
