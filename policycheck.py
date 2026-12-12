@@ -16,7 +16,7 @@ FILES_WORTH_READING = [
 ]
 
 RULES = [
-    ("bans_ai", "ban", r"\b(no|not accept|do not accept|don'?t accept|will not accept|prohibit\w*|ban\w*|forbid\w*|reject\w*)\b[^.\n]{0,40}\b(ai|llm|bot|agent)s?[- ](generated|written|assisted|authored|contributions?|code|prs?|pull)"),
+    ("bans_ai", "ban", r"\b(no|not accept|do not accept|don'?t accept|will not accept|prohibit\w*|ban\w*|forbid\w*|reject\w*)\b[^.\n]{0,40}\b(ai|llm|bot|agent)s?[- ](generated|written|assisted|authored|contributions?|code|prs?|pull)\b"),
     ("bans_ai", "ban", r"(ai|llm|chatgpt|copilot|claude)[^.\n]{0,40}(not (allowed|permitted|welcome|accepted)|are banned|is banned|prohibited)"),
     ("human_owned", "ban", r"(must|should) be (owned|authored|submitted|opened) by a human"),
     ("human_owned", "ban", r"human[- ](owned|authored|in the loop|reviewed)"),
