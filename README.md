@@ -7,6 +7,12 @@ python3 policycheck.py path/to/clone
 python3 policycheck.py path/to/clone --json
 ```
 
+check a repo you have not cloned (downloads only the policy files from raw.githubusercontent.com):
+
+```
+python3 policycheck.py owner/name --remote
+```
+
 exit code 1 means a ban or a claim rule was spotted, 0 means nothing blocking, 2 means bad path.
 
 it is regex hints not a lawyer. "no policy text found" does not mean there is none. always read CONTRIBUTING yourself.

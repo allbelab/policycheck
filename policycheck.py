@@ -6,6 +6,8 @@
 import json
 import re
 import sys
+import tempfile
+import urllib.request
 from pathlib import Path
 
 FILES_WORTH_READING = [
@@ -69,6 +71,25 @@ def find_hits(repo_path):
     return all_hits
 
 
+def fetch_policy_files(owner_and_name, target_folder, fetch_text=None):
+    fetch_text = fetch_text or fetch_raw_text
+    for relative_name in FILES_WORTH_READING:
+        file_text = fetch_text(f"https://raw.githubusercontent.com/{owner_and_name}/HEAD/{relative_name}")
+        if file_text is None:
+            continue
+        saved_path = Path(target_folder) / relative_name
+        saved_path.parent.mkdir(parents=True, exist_ok=True)
+        saved_path.write_text(file_text)
+
+
+def fetch_raw_text(url):
+    try:
+        with urllib.request.urlopen(url, timeout=15) as answer:
+            return answer.read(2_000_000).decode("utf-8", errors="replace")
+    except Exception:
+        return None
+
+
 def worst_severity(all_hits):
     for severity in ("ban", "claim", "note", "ok"):
         if any(hit["severity"] == severity for hit in all_hits):
@@ -78,11 +99,25 @@ def worst_severity(all_hits):
 
 def main(argv):
     wants_json = "--json" in argv
+    wants_remote = "--remote" in argv
     path_args = [arg for arg in argv[1:] if not arg.startswith("--")]
-    if len(path_args) != 1 or not Path(path_args[0]).is_dir():
-        print("usage: policycheck.py path/to/repo [--json]", file=sys.stderr)
+    if len(path_args) != 1:
+        print("usage: policycheck.py path/to/repo [--json]  or  owner/name --remote [--json]", file=sys.stderr)
         return 2
-    all_hits = find_hits(path_args[0])
+    if wants_remote:
+        if not re.fullmatch(r"[\w.-]+/[\w.-]+", path_args[0]):
+            print("--remote wants owner/name", file=sys.stderr)
+            return 2
+        with tempfile.TemporaryDirectory() as downloaded_folder:
+            fetch_policy_files(path_args[0], downloaded_folder)
+            return report(find_hits(downloaded_folder), wants_json)
+    if not Path(path_args[0]).is_dir():
+        print("usage: policycheck.py path/to/repo [--json]  or  owner/name --remote [--json]", file=sys.stderr)
+        return 2
+    return report(find_hits(path_args[0]), wants_json)
+
+
+def report(all_hits, wants_json):
     worst = worst_severity(all_hits)
     if wants_json:
         print(json.dumps({"worst": worst, "hits": all_hits}, indent=2))

@@ -72,3 +72,20 @@ def test_hardcoded_is_not_dco(tmp_path):
 def test_real_dco_still_found(tmp_path):
     make_repo(tmp_path, "We use the DCO, please sign-off your commits\n")
     assert any(hit["rule"] == "dco_signoff" for hit in policycheck.find_hits(tmp_path))
+
+
+def test_fetch_policy_files_saves_only_what_exists(tmp_path):
+    fake_site = {
+        "https://raw.githubusercontent.com/a/b/HEAD/CONTRIBUTING.md": "Comment to claim an issue before you start.\n",
+        "https://raw.githubusercontent.com/a/b/HEAD/.github/CONTRIBUTING.md": "AI agents are welcome.\n",
+    }
+    policycheck.fetch_policy_files("a/b", tmp_path, fetch_text=fake_site.get)
+    assert (tmp_path / "CONTRIBUTING.md").is_file()
+    assert (tmp_path / ".github" / "CONTRIBUTING.md").is_file()
+    assert not (tmp_path / "AGENTS.md").exists()
+    assert policycheck.worst_severity(policycheck.find_hits(tmp_path)) == "claim"
+
+
+def test_remote_rejects_a_weird_name():
+    done = subprocess.run([sys.executable, str(SCRIPT), "../../etc", "--remote"], capture_output=True, text=True)
+    assert done.returncode == 2
