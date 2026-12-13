@@ -89,3 +89,9 @@ def test_fetch_policy_files_saves_only_what_exists(tmp_path):
 def test_remote_rejects_a_weird_name():
     done = subprocess.run([sys.executable, str(SCRIPT), "../../etc", "--remote"], capture_output=True, text=True)
     assert done.returncode == 2
+
+
+def test_more_claim_wordings(tmp_path):
+    make_repo(tmp_path, "If no one has claimed it, comment that you are taking it. The first claim comment holds the issue.\n")
+    hits = [h for h in policycheck.find_hits(tmp_path) if h["rule"] == "claim_first"]
+    assert hits and policycheck.worst_severity(hits) == "claim"

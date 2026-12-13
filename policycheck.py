@@ -28,6 +28,8 @@ RULES = [
     ("claim_first", "claim", r"(comment|leave a comment|write a comment|post a comment)[^.\n]{0,60}(before|first|to claim|to be assigned|start)"),
     ("claim_first", "claim", r"(/claim|/take|/assign|assigned to you|get assigned|ask to be assigned)"),
     ("claim_first", "claim", r"(claim|reserve) (an|the|this) issue"),
+    ("claim_first", "claim", r"\bclaim (comment|it|them)\b|without a claim|first claim"),
+    ("claim_first", "claim", r"comment[^.\n]{0,50}(you are taking|you.re taking|i.d like to (work|take)|working on (it|this))"),
     ("tests_required", "note", r"(tests? (are )?required|must (include|ship with|have) tests|add tests|tests first)"),
     ("dco_signoff", "note", r"(signed-off-by|\bdco\b|git commit -s|sign[- ]off)"),
     ("cla", "note", r"(contributor license agreement|\bcla\b)"),
